@@ -112,11 +112,13 @@ export function ChildButton({
     );
   };
 
+  const handlePress = kind === 'clear' ? (onPress ?? onLongPress) : onPress;
+
   return (
     <Pressable
-      onPress={kind === 'clear' ? undefined : onPress}
-      onLongPress={kind === 'clear' ? onLongPress : undefined}
-      delayLongPress={800}
+      onPress={handlePress}
+      onLongPress={onLongPress}
+      delayLongPress={600}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

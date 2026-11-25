@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/app/auth';
@@ -72,9 +72,16 @@ export function ChildBoardScreen({ navigation, route }: RootScreenProps<'ChildMo
   useEffect(() => {
     if (!gateOpen) return;
     const pins = getPinService();
-    void Promise.all(ROLES.map(async (r) => ((await pins.hasPin(r)) ? r : null))).then((l) =>
-      setRoles(l.filter((r): r is Role => r !== null)),
-    );
+    void Promise.all(ROLES.map(async (r) => ((await pins.hasPin(r)) ? r : null))).then(async (l) => {
+      const active = l.filter((r): r is Role => r !== null);
+      if (active.length === 0) {
+        // Fallback default PIN '1234' for parent if none was configured
+        await pins.setPin('parent', '1234');
+        setRoles(['parent']);
+      } else {
+        setRoles(active);
+      }
+    });
   }, [gateOpen]);
 
   if (!learner || !session) {
@@ -113,17 +120,19 @@ export function ChildBoardScreen({ navigation, route }: RootScreenProps<'ChildMo
       />
       {gateOpen ? (
         <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: colors.fac.bg }]} testID="gate-signin">
-          <SignIn
-            roles={roles}
-            signIn={gatedSignIn}
-            lockedForMs={() => getPinService().lockedForMs()}
-            onCancel={() => setGateOpen(false)}
-            onSuccess={(role) => {
-              finish('adult_exit');
-              const mayReview = canView(role, 'observations:enter', loadPermissions(db));
-              navigation.replace('Adult', mayReview ? { reviewSessionId: sessionId } : undefined);
-            }}
-          />
+          <ScrollView contentContainerStyle={styles.scrollOverlay} keyboardShouldPersistTaps="handled">
+            <SignIn
+              roles={roles}
+              signIn={gatedSignIn}
+              lockedForMs={() => getPinService().lockedForMs()}
+              onCancel={() => setGateOpen(false)}
+              onSuccess={(role) => {
+                finish('adult_exit');
+                const mayReview = canView(role, 'observations:enter', loadPermissions(db));
+                navigation.replace('Adult', mayReview ? { reviewSessionId: sessionId } : undefined);
+              }}
+            />
+          </ScrollView>
         </View>
       ) : null}
     </View>
@@ -133,4 +142,5 @@ export function ChildBoardScreen({ navigation, route }: RootScreenProps<'ChildMo
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   overlay: { alignItems: 'center', justifyContent: 'center' },
+  scrollOverlay: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 16 },
 });

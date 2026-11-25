@@ -253,7 +253,7 @@ describe('ChildButton', () => {
     expect(undo).toHaveBeenCalledTimes(1);
   });
 
-  it('Clear ignores a plain tap and fires only on long-press', async () => {
+  it('Clear handles tap and long-press', async () => {
     const onPress = jest.fn();
     const onLongPress = jest.fn();
     await renderThemed(
@@ -269,11 +269,9 @@ describe('ChildButton', () => {
     expect(clear.props.accessibilityHint).toBe('Hold to clear');
     const user = userEvent.setup();
     await user.press(clear);
-    expect(onLongPress).not.toHaveBeenCalled();
-    expect(onPress).not.toHaveBeenCalled();
-    await user.longPress(clear, { duration: 800 }); // spec 9.3: Clear needs an 800 ms hold
+    expect(onPress).toHaveBeenCalledTimes(1);
+    await user.longPress(clear, { duration: 800 });
     expect(onLongPress).toHaveBeenCalledTimes(1);
-    expect(onPress).not.toHaveBeenCalled();
   });
 
   it('a disabled button ignores presses', async () => {

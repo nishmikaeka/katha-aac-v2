@@ -112,12 +112,10 @@ describe('building and speaking (T-071, T-073, T-074)', () => {
     expect(JSON.parse(undo[0]!.payload_json)).toEqual({ quickUndo: true });
   });
 
-  it('clear needs a long press: a short press does nothing, a long press abandons the draft', async () => {
+  it('clear abandons the draft on tap or long press', async () => {
     await board();
     await tap('මට');
     await tap('Clear message');
-    expect(events('clear')).toHaveLength(0);
-    await fireEvent(screen.getByLabelText('Clear message'), 'longPress');
     expect(events('clear')).toHaveLength(1);
     expect(events('draft_abandoned')).toHaveLength(1);
     expect(events('exploration_flagged')).toHaveLength(1);

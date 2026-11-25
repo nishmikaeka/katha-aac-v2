@@ -21,7 +21,13 @@ export interface SignInProps {
 /** FB-01 Adult sign-in: role list, 4 PIN dots, keypad. Wrong PINs clear silently (D-04). */
 export function SignIn({ roles, signIn, onSuccess, onCancel, lockedForMs }: SignInProps) {
   const { colors } = useTheme();
-  const [role, setRole] = useState<Role | null>(roles.length === 1 ? (roles[0] ?? null) : null);
+  const [selectedRole, setRole] = useState<Role | null>(null);
+  const role =
+    selectedRole && roles.includes(selectedRole)
+      ? selectedRole
+      : roles.includes('parent')
+        ? 'parent'
+        : roles[0] ?? null;
   const [locked, setLocked] = useState(false);
 
   useEffect(() => {

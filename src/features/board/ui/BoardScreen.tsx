@@ -16,6 +16,7 @@ import { getNavLabel } from '@/core/i18n';
 import { t } from '@/core/i18n/t';
 import { logError } from '@/core/log';
 import { childText, useTheme } from '@/core/theme';
+import { Icon } from '@/core/ui';
 import type { AudioOutcome, GridSize } from '@/core/types/common';
 import { AdultDot, getAudioService } from '@/features/audio/index';
 import {
@@ -336,11 +337,52 @@ function Board(props: BoardScreenProps & { width: number; height: number; inset:
   // ── Layout ─────────────────────────────────────────────────────────────────
   const speaking = state.mode === 'speaking';
   const barState = audioDot ? 'audioFallback' : speaking ? 'speaking' : 'idle';
+  const adultButton = (
+    <Pressable
+      key="adult"
+      testID="adult-gate-button"
+      accessibilityRole="button"
+      accessibilityLabel={t('signin.title')}
+      accessibilityHint={t('signin.adults_only')}
+      onPress={props.onGate}
+      style={({ pressed }) => [
+        {
+          ...(m.button !== null
+            ? {
+                alignSelf: 'stretch' as const,
+                width: mode === 'phoneLandscape' ? 44 : 52,
+                height: m.button,
+              }
+            : { width: 96, height: 96 }),
+          borderRadius: 20,
+          borderWidth: 2,
+          borderColor: colors.child.cellBorder,
+          backgroundColor: pressed ? colors.child.selectedSoft : colors.child.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+        },
+      ]}
+    >
+      <Icon name="gear" size={m.button !== null ? 22 : 44} color={colors.child.inkMuted} />
+    </Pressable>
+  );
+
   const buttons = [
-    <ChildButton key="clear" kind="clear" compactHeight={m.button ?? undefined} accessibilityLabel={t('board.a11y.clear')} accessibilityHint={t('board.a11y.clear_hint')} state={composer.buttons.clear ? 'default' : 'disabled'} onLongPress={composer.clear} />,
+    <ChildButton
+      key="clear"
+      kind="clear"
+      compactHeight={m.button ?? undefined}
+      accessibilityLabel={t('board.a11y.clear')}
+      accessibilityHint={t('board.a11y.clear_hint')}
+      state={composer.buttons.clear ? 'default' : 'disabled'}
+      onPress={composer.clear}
+      onLongPress={composer.clear}
+    />,
     <ChildButton key="undo" kind="undo" compactHeight={m.button ?? undefined} accessibilityLabel={t('board.a11y.undo')} state={composer.buttons.undo ? 'default' : 'disabled'} onPress={composer.undo} />,
     <ChildButton key="replay" kind="replay" compactHeight={m.button ?? undefined} accessibilityLabel={t('board.a11y.replay')} state={composer.buttons.replay ? 'default' : 'disabled'} onPress={composer.replay} />,
     <ChildButton key="speak" kind="speak" compactHeight={m.button ?? undefined} label={getNavLabel('speak')} accessibilityLabel={t('board.a11y.speak')} state={composer.buttons.speak ? 'default' : 'disabled'} onPress={composer.speak} />,
+    adultButton,
   ];
   const bar = (
     <View key="bar" style={mode === 'phonePortrait' ? undefined : styles.barWrap}>
@@ -500,7 +542,7 @@ const BoardGrid = memo(function BoardGrid({ cells, grid, vocabulary, onCellPress
 const styles = StyleSheet.create({
   root: { flex: 1, padding: 24, gap: 12 },
   buttonGroup: { flexDirection: 'row', gap: 8 },
-  buttonGroupLandscape: { flexDirection: 'row', gap: 8, width: 300 },
+  buttonGroupLandscape: { flexDirection: 'row', gap: 6, width: 348 },
   messageRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   barWrap: { flex: 1 },
   audioDot: { position: 'absolute', top: 4, right: 4 },

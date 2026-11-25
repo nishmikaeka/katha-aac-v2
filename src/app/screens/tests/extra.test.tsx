@@ -101,6 +101,21 @@ describe('ending a session from child mode (T-102)', () => {
     expect(gate[0]!.payload_json).not.toContain('4321');
   });
 
+  it('tapping the adult gate button opens sign-in and entering correct PIN navigates to Adult parent view', async () => {
+    await fakePins.setPin('parent', '1234');
+    const sid = startSession(db, { learnerId: TEST_LEARNER, setting: 'home', role: 'parent' });
+    const navigation = { replace: jest.fn() };
+    await renderScreen(<ChildBoardScreen navigation={navigation as never} route={{ params: { sessionId: sid } } as never} />, { db, role: null });
+    const gateBtn = screen.getByTestId('adult-gate-button');
+    await fireEvent.press(gateBtn);
+    expect(await screen.findByTestId('gate-signin')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Parent')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Parent'));
+    for (const d of '1234') await fireEvent.press(screen.getByText(d));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Adult', { reviewSessionId: sid }));
+    expect(getSession(db, sid)?.end_reason).toBe('adult_exit');
+  });
+
   it('cancelling the gate returns to the board with the session still open', async () => {
     await fakePins.setPin('parent', '4321');
     const sid = startSession(db, { learnerId: TEST_LEARNER, setting: 'home', role: 'parent' });
