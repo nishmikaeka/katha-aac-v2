@@ -47,6 +47,14 @@ npx eas-cli build --platform android --profile production   # AAB for Google Pla
 npx expo run:android --variant release                      # local fallback
 ```
 
+
+
+===============================================================================================================================
+test build 01
+https://expo.dev/accounts/charithadarshani/projects/katha-aac/builds/06c45457-6c34-401f-8d22-c23af0674044
+===============================================================================================================================
+
+
 Signing keys are never committed. See `docs/RELEASE.md`.
 
 ## Where things are
