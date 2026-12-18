@@ -1,0 +1,12 @@
+# Files that run code during install, build, test or CI. Changes need the maintainer's review.
+/.github/            @nishmikaeka
+/scripts/            @nishmikaeka
+/plugins/            @nishmikaeka
+/package.json        @nishmikaeka
+/package-lock.json   @nishmikaeka
+/*.config.js         @nishmikaeka
+/app.json            @nishmikaeka
+/eas.json            @nishmikaeka
+/index.ts            @nishmikaeka
+/.gitignore          @nishmikaeka
+/.claude/            @nishmikaeka

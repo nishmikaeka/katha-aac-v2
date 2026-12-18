@@ -6,12 +6,31 @@ on:
   pull_request:
     branches: ["**"]
 
+# Read-only token: a pull request cannot use CI to write to the repo.
+permissions:
+  contents: read
+
 jobs:
-  check:
-    name: Typecheck, Lint, Test
+  scan:
+    name: Malware scan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Runs before any npm or project code, so an infected PR is stopped before it executes.
+      - name: Scan for known payloads
+        run: bash scripts/scan-payload.sh
+
+  check:
+    name: Typecheck, Lint, Test
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node LTS
         uses: actions/setup-node@v4
