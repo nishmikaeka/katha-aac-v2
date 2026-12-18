@@ -23,8 +23,32 @@ repository, treat your PC as infected: check it, and change your passwords from 
 ## How to contribute
 
 1. Fork this repository and clone **your fork into a new folder**. Never reuse an old folder.
-2. Work on a branch in your fork and open a pull request. Keep "Allow edits by maintainers" on.
-3. CI runs `scripts/scan-payload.sh` first. A pull request that fails the scan is not merged.
+2. Before each task, start a new branch from the latest `staging`:
+   `git fetch upstream && git switch -c <type>/<short-description> upstream/staging`
+   (add the upstream remote once: `git remote add upstream https://github.com/nishmikaeka/katha-aac-v2.git`).
+3. Commit with your own name and email, push the branch to your fork, and open a pull request
+   into `staging`. Keep "Allow edits by maintainers" on.
+4. CI runs `scripts/scan-payload.sh` first. A pull request that fails the scan is not merged.
+5. Releases go from `staging` to `main` through a pull request by the maintainer.
+
+### Branch names
+
+Use `<type>/<short-description>`: lowercase, words joined with hyphens. Add an issue number
+when there is one, e.g. `fix/42-clear-button-tap`.
+
+| Type        | Use for                               | Example                      |
+| ----------- | ------------------------------------- | ---------------------------- |
+| `feature/`  | a new screen or capability            | `feature/adult-gate-button`  |
+| `fix/`      | a bug fix                             | `fix/phone-layout-overflow`  |
+| `docs/`     | documentation only                    | `docs/security-history`      |
+| `test/`     | tests only                            | `test/session-review-screen` |
+| `chore/`    | config, dependencies, tooling         | `chore/expo-58-0-26`         |
+| `refactor/` | code restructure, no behaviour change | `refactor/board-grid-sizing` |
+
+- No personal names in branch names; the commits already show who wrote them.
+- One task per branch; delete it after it is merged.
+- Never name a branch `staging` or `main`.
+- Title the pull request the same way, e.g. `fix: phone layout overflow`.
 
 ## Rules
 
