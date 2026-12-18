@@ -14,8 +14,8 @@ The malware added:
   JavaScript from an Ethereum transaction and runs it with `node`
 - `config.bat` in `.gitignore`, and removed `.vscode/` from it
 
-This repository was created from one cleaned snapshot of the old `charitha/feature` branch.
-Earlier commit history stays in the archived old repository.
+This repository's history was rebuilt from the old `main`, `bugfix/8889` and `charitha/feature`
+branches. Each commit keeps its original author and date, with the malware removed from every commit.
 
 If you ran `npm start`, `npm test`, a build, or `python scripts/gen-app-icons.py` from the old
 repository, treat your PC as infected: check it, and change your passwords from a clean device.
